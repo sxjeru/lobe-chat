@@ -24,6 +24,7 @@ import type {
 } from '@lobechat/types';
 
 import { getTask, removeTask, saveTask } from '../daemon/taskRegistry';
+import { resolveCompileCacheDir } from '../utils/compileCache';
 import { agentCredentialRootDir } from './agentCredentials';
 import { registerAgentRun } from './agentRunRegistry';
 
@@ -57,6 +58,11 @@ export interface SpawnHeteroAgentRunParams {
   runCredential?: AgentRunCredential;
   serverUrl: string;
   systemContext?: string;
+  /**
+   * Appended to the agent's own system prompt (Claude Code only): the agent's
+   * core instruction after LobeHub's rules. An older `lh` ignores it.
+   */
+  systemPrompt?: string;
   topicId: string;
   /** Topic/run workspace — forwarded as `LOBEHUB_WORKSPACE_ID` for ingest. */
   workspaceId?: string;
@@ -202,6 +208,7 @@ function startHeteroAgentRun(
     prompt,
     resumeFallbackSystemContext,
     systemContext,
+    systemPrompt: params.systemPrompt,
   });
 
   // A connector can itself be started inside another agent run. Its ambient
@@ -222,6 +229,10 @@ function startHeteroAgentRun(
       cwd: spawnCwd,
       detached: true,
       env: {
+        // Start-up compiles the whole CLI bundle; a code cache makes that a
+        // read after the first run (see `compileCache.ts`). An explicit
+        // NODE_COMPILE_CACHE in the device's env wins.
+        NODE_COMPILE_CACHE: resolveCompileCacheDir(),
         ...childEnv,
         ...(params.agentId ? { LOBEHUB_AGENT_ID: params.agentId } : {}),
         ...(assistantMessageId ? { LOBEHUB_ASSISTANT_MESSAGE_ID: assistantMessageId } : {}),

@@ -254,6 +254,11 @@ export interface ToolExecutionContext {
    */
   assistantMessageId?: string;
   /**
+   * See `RuntimeExecutorContext.billingAgentId`. Tool runtimes that trigger
+   * their own billed work stamp it on `spendOrigin.billingAgentId`.
+   */
+  billingAgentId?: string;
+  /**
    * Who started this run from an IM conversation (`state.principal.actor.bot`): the platform
    * sender of the message the run answers and whether they are the bot's owner. Built per inbound
    * message by the bot / messenger routers, so it names the current speaker, not whoever opened
@@ -321,6 +326,8 @@ export interface ToolExecutionContext {
   executionPlan?: ExecutionPlan;
   /** Per-call execution timeout resolved by the agent runtime. */
   executionTimeoutMs?: number;
+  /** Tools the run granted itself beyond the agent's plugins; see `OperationToolSet.grantedToolIds`. */
+  grantedToolIds?: string[];
   /** Current group ID for group chat context */
   groupId?: string | null;
   /** Eval trials must run on isolated Memory; set even when the scope is missing. */

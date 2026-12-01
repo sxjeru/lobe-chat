@@ -170,6 +170,7 @@ export default {
   'limitation.insufficientBudget.window.rule.auto5h': 'Auto Model 5-hour limit',
   'limitation.insufficientBudget.window.rule.auto7d': 'Auto Model weekly limit',
   'limitation.insufficientBudget.window.rule.autoMonth': 'Auto Model monthly limit',
+  'limitation.insufficientBudget.window.rule.deviceMonth': 'cloud device time',
   'limitation.insufficientBudget.window.rule.overflowMonth': 'monthly balance limit',
   'limitation.insufficientBudget.window.rule.plan5h': '5-hour limit',
   'limitation.insufficientBudget.window.rule.plan7d': 'weekly limit',
@@ -297,6 +298,42 @@ export default {
   'credits.dedicatedBudget.saveSuccess': 'Dedicated budget saved',
   'credits.dedicatedBudget.userPanel.label': 'Dedicated budget',
   'credits.dedicatedBudget.emptyTitle': 'No dedicated budgets yet',
+  'credits.agentBudget.actions.add': 'Agent budget',
+  'credits.agentBudget.actions.edit': 'Edit Agent budget',
+  'credits.agentBudget.agent': 'Agent',
+  'credits.agentBudget.agentPlaceholder': 'Select a public Agent',
+  'credits.agentBudget.createTitle': 'New Agent budget',
+  'credits.agentBudget.deletedAgent': 'Deleted Agent',
+  'credits.agentBudget.desc':
+    "Give a shared Agent its own allowance — its runs draw on it instead of the author's or users' quotas",
+  'credits.agentBudget.editTitle': 'Edit Agent budget',
+  'credits.agentBudget.empty':
+    "Give a public Agent its own allowance. Every run of it, by any member, uses this budget instead of the member's own.",
+  'credits.agentBudget.emptyTitle': 'No Agent budgets yet',
+  'credits.agentBudget.hint':
+    "Resets with the Workspace billing cycle. When it runs out, the Agent stops instead of using members' own quotas.",
+  'credits.agentBudget.noAgentsAvailable':
+    'Every public Agent already has a budget, or the Workspace has no public Agent yet.',
+  'credits.agentBudget.removeConfirm.desc':
+    "Later runs of this Agent will use each member's own quota again.",
+  'credits.agentBudget.removeConfirm.title': 'Remove this Agent budget?',
+  'credits.agentBudget.reserved':
+    'This Agent has runs in progress. Lower or remove its budget after they finish.',
+  'credits.agentBudget.removeSuccess': 'Agent budget removed',
+  'credits.agentBudget.saveFailed':
+    "Couldn't save the Agent budget. Check your connection and try again.",
+  'credits.agentBudget.saveSuccess': 'Agent budget saved',
+  'credits.agentBudget.status.desc':
+    'Runs of this Agent use this budget, not your own quota. Resets with the Workspace billing cycle.',
+  'credits.agentBudget.status.title': 'Agent budget',
+  'credits.agentBudget.title': 'Agent budgets',
+  'credits.agentBudget.untitled': 'Untitled Agent',
+  'limitation.workspace.agentBudget.adminDesc':
+    'Raise its Agent budget in the budget settings to keep using it.',
+  'limitation.workspace.agentBudget.manage': 'Adjust in budget settings',
+  'limitation.workspace.agentBudget.memberDesc':
+    'Ask a Workspace admin to raise it. Your own quota is never used for this Agent.',
+  'limitation.workspace.agentBudget.title': "This Agent's budget has run out",
   'credits.teamBudget.actions.add': 'Team budget',
   'credits.teamBudget.actions.edit': 'Edit team budget',
   'credits.teamBudget.createTitle': 'New team budget',
@@ -692,6 +729,10 @@ export default {
   'plans.limits.artifactSites': '{{value}} active Artifact sites',
   'plans.limits.concurrentAgentRuns': '{{value}} agent tasks at once',
   'plans.limits.concurrentAgentRuns.unlimited': 'Unlimited concurrent agent tasks',
+  'plans.limits.deviceMonthlySpend': 'Monthly cloud device time',
+  'plans.limits.deviceMonthlySpend.multiple': '{{multiple}}× the cloud device time of {{plan}}',
+  'plans.limits.deviceMonthlySpend.tooltip':
+    'Cloud devices use it by the minute while they run. An idle device pauses after 5 minutes and uses nothing while paused. It resets each billing month; after it runs out, your balance can pay for more.',
   'plans.limits.documentCharacters': 'Up to {{value}} characters per document',
   'plans.limits.documentCharacters.unlimited': 'No document length limit',
   'plans.limits.earlyAccess.unavailable': 'Early access to new features',
@@ -1092,6 +1133,7 @@ export default {
   'usage.storage.embeddings.used': 'Vector storage',
   'usage.storage.file.used': 'File usage',
   'usage.storage.sandboxStorage.used': 'Sandbox storage',
+  'usage.window.rule.deviceMonth': 'Cloud device time',
   'usage.window.rule.planUltraWeek': 'Pro model weekly limit',
   'usage.storage.sandboxStorage.pool': 'Sandbox drives (workspace pool)',
   'usage.window.credits': 'Balance',
@@ -1114,6 +1156,7 @@ export default {
   'usage.window.rule.auto7d': 'Auto Model weekly limit',
   'usage.window.rule.autoMonth': 'Auto Model monthly limit',
   'usage.window.pool.auto': 'Auto Model',
+  'usage.window.pool.device': 'Cloud devices',
   'usage.window.pool.other': 'Other models',
   'usage.window.rule.plan5h': '5-hour limit',
   'usage.window.rule.plan7d': 'Weekly limit',
@@ -1135,6 +1178,7 @@ export default {
   'credits.budgetPage.allocate.title': 'Shared allowances',
   'credits.budgetPage.limit.desc': 'Cap what each member and externally shared agents can use.',
   'credits.budgetPage.limit.title': 'Spending limits',
+  'credits.budgetPage.tabs.agent': 'Agent budgets',
   'credits.budgetPage.tabs.agentShare': 'Shared agents',
   'credits.budgetPage.tabs.dedicated': 'Dedicated budgets',
   'credits.budgetPage.tabs.member': 'Member limits',

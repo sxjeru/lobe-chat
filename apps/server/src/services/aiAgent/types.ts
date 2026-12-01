@@ -130,6 +130,8 @@ export interface InternalExecAgentParams extends ExecAgentParams {
    * have settled and could no longer vouch for it. Never client-passable.
    */
   agentSender?: AgentSenderMetadata;
+  /** API key that authenticated the originating OpenAPI request; server-derived, never client input. */
+  apiKeyId?: string;
   /**
    * Server-authored generic intervention claim id. When present, the message
    * claim stores this exact id so a retry after dispatch-but-before-publish can
@@ -328,6 +330,7 @@ export interface InternalExecAgentParams extends ExecAgentParams {
     rejectionReason?: string;
     toolCallId: string;
   };
+  runtimePrompt?: 'none';
   /**
    * Skill identifiers the user selected for this message. Persisted on the
    * user message (`metadata.selectedSkillIds`) and, together with the ones
@@ -380,6 +383,11 @@ export interface InternalExecAgentParams extends ExecAgentParams {
   suppressUserMessage?: boolean;
   /** Task ID that triggered this execution (if trigger is 'task') */
   taskId?: string;
+  /**
+   * Wall-clock budget in ms. Past it the run wraps up with a summary, like at
+   * `maxSteps` (`state.timeLimit`).
+   */
+  timeLimitMs?: number;
   /**
    * Custom title for the topic.
    * When provided (including empty string), overrides the default prompt-based title.

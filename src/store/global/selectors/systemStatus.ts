@@ -182,6 +182,9 @@ const taskListCollapsedGroupKeys = (scope: string) => (s: GlobalState) =>
 
 const taskListViewMode = (s: GlobalState) => s.status.taskListViewMode ?? 'list';
 
+/** The Scheduled tab opens on its calendar unless the table was picked. */
+const scheduledTaskViewMode = (s: GlobalState) => s.status.scheduledTaskViewMode ?? 'calendar';
+
 // Default the inline composer to collapsed so a populated task list keeps the
 // records at the top of the fold; the empty-state hero still shows the full
 // composer, and the header "+" expands it inline on demand.
@@ -579,9 +582,6 @@ const modelDetailPanelExpandedKeys = (s: GlobalState): ModelDetailPanelExpandedK
 
   return MODEL_DETAIL_PANEL_EXPANDABLE_KEYS.filter((key) => !collapsedKeys.includes(key));
 };
-// Reads only the user-written key; the legacy `modelSwitchPanelGroupMode`
-// was seeded into persisted status and must not influence the default.
-const modelSwitchPanelGroupMode = (s: GlobalState) => s.status.modelSwitchPanelGroupBy || 'byModel';
 const modelSwitchPanelWidth = (s: GlobalState) => s.status.modelSwitchPanelWidth || 460;
 const pageAgentPanelWidth = (s: GlobalState) => s.status.pageAgentPanelWidth || 360;
 const workingSidebarWidth = (s: GlobalState) => s.status.workingSidebarWidth || 360;
@@ -708,7 +708,6 @@ export const systemStatusSelectors = {
   mobileShowPortal,
   mobileShowTopic,
   modelDetailPanelExpandedKeys,
-  modelSwitchPanelGroupMode,
   modelSwitchPanelWidth,
   pageAgentPanelWidth,
   pagePageSize,
@@ -721,6 +720,7 @@ export const systemStatusSelectors = {
   taskKanbanHiddenPanelCollapsed,
   taskListCollapsedGroupKeys,
   taskListCollapsedGroups,
+  scheduledTaskViewMode,
   taskListViewMode,
   taskListFilter,
   taskListFilters,

@@ -232,7 +232,7 @@ export const buildServerCallLlmContext = async ({
   const skillChanges = skillIndexSnapshot ? skillChangesByMessage(skillIndexSnapshot) : undefined;
 
   const documentAgentId = state.origin?.editingAgentId ?? agentId;
-  const snapshots = contextReplay
+  const { snapshots, storeFailed: contextReplayStoreFailed } = contextReplay
     ? await loadContextReplays(
         {
           db: ctx.serverDB,
@@ -244,7 +244,7 @@ export const buildServerCallLlmContext = async ({
         },
         [...contextReplayMessageIds(messagesForContext), contextReplay.invocationId],
       )
-    : {};
+    : { snapshots: {}, storeFailed: false };
   const executionBinding =
     contextReplay &&
     (snapshots[contextReplay.invocationId]?.executionBinding ??
@@ -325,6 +325,7 @@ export const buildServerCallLlmContext = async ({
     enableHistoryCount: agentConfig.chatConfig?.enableHistoryCount ?? undefined,
     enableStaleToolResultTrim: agentConfig.chatConfig?.enableStaleToolResultTrim ?? undefined,
     evalContext: state.world?.eval,
+    runtimePrompt: state.world?.runtimePrompt,
     expertise: selectExpertise(state),
     forceFinish: state.forceFinish,
     ...(facts.step.groupAgentBuilderContext && {
@@ -447,7 +448,7 @@ export const buildServerCallLlmContext = async ({
   ctx.tracingContextEngine?.(
     { ...contextEngineInputLite, toolCount: _toolsConfig?.tools?.length ?? 0 },
     processedMessages,
-    ceMetadata,
+    contextReplayStoreFailed ? { ...ceMetadata, contextReplayStoreFailed: true } : ceMetadata,
   );
 
   return {

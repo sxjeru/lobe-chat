@@ -7389,6 +7389,12 @@ components:
     RunUsage:
       type: object
       properties:
+        cachedInputTokens:
+          anyOf:
+            - type: integer
+              minimum: -9007199254740991
+              maximum: 9007199254740991
+            - type: "null"
         inputTokens:
           type: integer
           minimum: -9007199254740991
@@ -7410,6 +7416,7 @@ components:
           minimum: -9007199254740991
           maximum: 9007199254740991
       required:
+        - cachedInputTokens
         - inputTokens
         - llmCalls
         - outputTokens
@@ -9393,6 +9400,26 @@ components:
               - size
               - url
             additionalProperties: false
+        fusePause:
+          anyOf:
+            - type: object
+              properties:
+                cause:
+                  anyOf:
+                    - type: string
+                      enum:
+                        - insufficientBudget
+                        - paidModelRequired
+                    - type: "null"
+                consecutiveFailures:
+                  type: integer
+                  minimum: -9007199254740991
+                  maximum: 9007199254740991
+              required:
+                - cause
+                - consecutiveFailures
+              additionalProperties: false
+            - type: "null"
         goal:
           anyOf:
             - type: object
@@ -38341,7 +38368,8 @@ paths:
         Stores the input as a user message and starts the agent in the
         background. Answers 202 with the run id; follow it through `GET
         /runs/{id}/events`. With `scheduledAt` the run is only scheduled: the
-        response has status `scheduled` and no run id.
+        response has status `scheduled` and no run id. `model` + `provider` run
+        it on another model than the agent's own.
 
 
         **API key scopes:** `model:invoke` + `run:write`.
@@ -38552,6 +38580,17 @@ paths:
                 input:
                   type: string
                   minLength: 1
+                model:
+                  type: string
+                  minLength: 1
+                provider:
+                  type: string
+                  minLength: 1
+                runtimePrompt:
+                  type: string
+                  enum:
+                    - default
+                    - none
                 scheduledAt:
                   type: string
                   format: date-time
@@ -39358,7 +39397,8 @@ paths:
       description: >-
         Results of your own function tools (`pendingToolCalls`) for a run in
         `waiting_for_tool_results`. Send one for every pending call; the run
-        resumes under the same id.
+        resumes under the same id. A result can carry already-uploaded images
+        (`fileIds`), which a vision model sees with its output.
 
 
         **API key scopes:** `model:invoke` + `run:write`.
@@ -39550,6 +39590,12 @@ paths:
                       callId:
                         type: string
                         minLength: 1
+                      fileIds:
+                        maxItems: 8
+                        type: array
+                        items:
+                          type: string
+                          minLength: 1
                       output:
                         type: string
                     required:
@@ -46213,6 +46259,15 @@ paths:
                     for the default.
                   type: string
                   minLength: 1
+                stream:
+                  description: "Answer as `text/event-stream` instead: the headers go out at once
+                    and a `: keepalive` comment every 15 s holds the connection,
+                    so a proxy with a first-byte timeout (Cloudflare answers 524
+                    after about 100 s) does not cut a slow generation. The
+                    result arrives as one `generation.completed` event whose
+                    data is the body the plain request answers, or one `error`
+                    event whose data is the `ApiError` body."
+                  type: boolean
                 system:
                   description: System prompt, placed first.
                   type: string
@@ -46531,6 +46586,15 @@ paths:
                     for the default.
                   type: string
                   minLength: 1
+                stream:
+                  description: "Answer as `text/event-stream` instead: the headers go out at once
+                    and a `: keepalive` comment every 15 s holds the connection,
+                    so a proxy with a first-byte timeout (Cloudflare answers 524
+                    after about 100 s) does not cut a slow generation. The
+                    result arrives as one `generation.completed` event whose
+                    data is the body the plain request answers, or one `error`
+                    event whose data is the `ApiError` body."
+                  type: boolean
                 system:
                   description: System prompt, placed first.
                   type: string

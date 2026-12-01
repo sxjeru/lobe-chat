@@ -44,11 +44,14 @@ export const buildPreInitState = (
     artboardWorksAccepted,
     fileWorksAccepted,
     llmExecutor,
+    rootAgentId,
   }: {
     /** The client's `file` Works declaration, inherited by a group member. */
     fileWorksAccepted?: boolean;
     artboardWorksAccepted?: boolean;
     llmExecutor?: NonNullable<AgentState['host']>['llmExecutor'];
+    /** See `AgentRunLineage.rootAgentId`; resolved from the parent by `createOperation`. */
+    rootAgentId?: string;
   },
 ): Partial<AgentState> => {
   const {
@@ -74,7 +77,9 @@ export const buildPreInitState = (
     parentOperationId,
     queueRetries,
     queueRetryDelay,
+    runtimePrompt,
     stream,
+    timeLimitMs,
     userId,
     userInterventionConfig,
     userTimezone,
@@ -113,6 +118,7 @@ export const buildPreInitState = (
         orchestrationRole: appContext?.orchestrationRole,
         parentOperationId,
         progressAnchor: appContext?.subAgentProgress,
+        rootAgentId,
       },
       projectId: appContext?.projectId,
       scope: appContext?.scope ?? undefined,
@@ -132,6 +138,13 @@ export const buildPreInitState = (
     operationId,
     status: 'idle',
     stepCount: initialStepCount,
+    ...(timeLimitMs &&
+      timeLimitMs > 0 && {
+        timeLimit: {
+          deadline: new Date(Date.now() + timeLimitMs).toISOString(),
+          timeoutMs: timeLimitMs,
+        },
+      }),
     llmCalls: initialLlmCalls,
     // Compat mirror for a rolling deploy: a worker still running the
     // pre-`llmCalls` build reports only `usage.llm.apiCalls`, so a resumed
@@ -181,6 +194,7 @@ export const buildPreInitState = (
       disabledPluginIds,
       enableExpertise,
       eval: evalContext,
+      ...(runtimePrompt && { runtimePrompt }),
       userTimezone,
     },
   } as Partial<AgentState>;
