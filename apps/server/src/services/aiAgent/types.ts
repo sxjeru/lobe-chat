@@ -1,4 +1,4 @@
-import type { AgentRunLlmExecutor } from '@lobechat/agent-runtime';
+import type { AgentRunLlmExecutor, AgentRunToolChoice } from '@lobechat/agent-runtime';
 import type { BotPlatformContext } from '@lobechat/context-engine';
 import type {
   AgentSenderMetadata,
@@ -253,6 +253,8 @@ export interface InternalExecAgentParams extends ExecAgentParams {
    * instead of answering itself. Mirrors the client runtime's mention wiring.
    */
   mentionedAgents?: RuntimeMentionedAgent[];
+  /** OAuth client whose token authenticated the originating OpenAPI request; server-derived. */
+  oauthClientId?: string;
   /** Prepare dependent records after the operation is persisted, before any execution dispatch. */
   onOperationCreated?: (operationId: string) => Promise<void>;
   /** Parent message ID to continue from. Only takes effect when resume is true */
@@ -394,6 +396,7 @@ export interface InternalExecAgentParams extends ExecAgentParams {
    * When undefined, falls back to prompt.slice(0, 50).
    */
   title?: string;
+  toolChoice?: AgentRunToolChoice;
   /**
    * Force the effective `chatConfig.toolMode` for this run. Set by IM bot
    * conversations where the user explicitly switched mode via `/mode` —

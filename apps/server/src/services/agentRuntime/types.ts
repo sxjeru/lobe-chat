@@ -1,6 +1,7 @@
 import {
   type AgentRunLlmExecutor,
   type AgentRuntimeContext,
+  type AgentRunToolChoice,
   type AgentState,
 } from '@lobechat/agent-runtime';
 import type {
@@ -530,6 +531,8 @@ export interface OperationCreationParams {
      */
     agentSignal?: AgentSignalOperationMarker;
     apiKeyId?: string;
+    /** OAuth client whose token started the run; server-derived, never client input. */
+    oauthClientId?: string;
     /** Assistant row the run streams into, stored on `state.origin.assistantMessageId`. */
     assistantMessageId?: string;
     /**
@@ -710,6 +713,7 @@ export interface OperationCreationParams {
   stream?: boolean;
   /** Wall-clock budget in ms, stored as `state.timeLimit` with its deadline. */
   timeLimitMs?: number;
+  toolChoice?: AgentRunToolChoice;
   toolSet: OperationToolSet;
   userId?: string;
   /**

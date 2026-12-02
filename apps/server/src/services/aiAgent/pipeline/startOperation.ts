@@ -72,6 +72,7 @@ export interface StartOperationInput {
   /** See InternalExecAgentParams.markTopicRunning. */
   markTopicRunning?: boolean;
   maxSteps?: number;
+  oauthClientId?: string;
   onOperationCreated?: InternalExecAgentParams['onOperationCreated'];
   /**
    * Called once the first step is queued. A later startup failure (a marker
@@ -91,6 +92,7 @@ export interface StartOperationInput {
   signal?: AbortSignal;
   stream?: boolean;
   timeLimitMs?: InternalExecAgentParams['timeLimitMs'];
+  toolChoice?: InternalExecAgentParams['toolChoice'];
   topicStartOwnerOperationId?: string;
   updateAbortedAssistantMessage: (errorMessage: string) => Promise<void>;
   userAgent?: string;
@@ -133,6 +135,7 @@ export const startOperation = async (
     acceptsFileWorks,
     acceptsMemberRuntimeEnd,
     apiKeyId,
+    oauthClientId,
     approvalClaim,
     approvalSourceOperationId,
     approvalSourceToolMessageIds,
@@ -148,6 +151,7 @@ export const startOperation = async (
     evalContext,
     evalRuntime,
     runtimePrompt,
+    toolChoice,
     hooks,
     init,
     initialLlmCalls,
@@ -318,6 +322,7 @@ export const startOperation = async (
         // attribution.
         apiKeyId,
         clientIp,
+        oauthClientId,
         userAgent,
         // When scope === 'agent_builder', agentId stays as the builder builtin so
         // message ownership and queryUiMessages remain correct. editingAgentId
@@ -373,6 +378,7 @@ export const startOperation = async (
       evalContext,
       evalRuntime,
       runtimePrompt,
+      toolChoice,
       enableExpertise,
       initialLlmCalls,
       initialStepCount,
