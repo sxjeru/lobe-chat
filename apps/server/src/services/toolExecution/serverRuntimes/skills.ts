@@ -21,6 +21,7 @@ import { AgentSkillModel } from '@/database/models/agentSkill';
 import { FileModel } from '@/database/models/file';
 import { UserModel } from '@/database/models/user';
 import type { LobeChatDatabase } from '@/database/type';
+import { resolveFeishuCliAuth } from '@/server/services/connector/feishuCli';
 import { deviceGateway } from '@/server/services/deviceGateway';
 import { executeAuthorizedDeviceToolCall } from '@/server/services/deviceGateway/authorizedToolCall';
 import { FileService } from '@/server/services/file';
@@ -34,6 +35,7 @@ import {
 import type { SandboxInitialization } from '@/server/services/sandbox/environmentInit';
 import { SkillResourceService } from '@/server/services/skill/resource';
 import { getToolAccessDeniedError } from '@/server/services/toolExecution/errorClassification';
+import { preprocessLarkCliCommand } from '@/server/services/toolExecution/preprocessLarkCliCommand';
 import {
   buildDeviceLhEnv,
   isLhCommand,
@@ -42,7 +44,7 @@ import {
 import { canonicalUserSkillIdentifier } from '@/server/services/userSkill';
 
 import { exportDeviceFile } from './exportDeviceFile';
-import { readSkillUserSettings } from './librarySkillGate';
+import { readSkillUserSettings, requiresLibraryOptIn, type SkillGateRow } from './librarySkillGate';
 import { pageSandboxWrapper, type SandboxWrapper } from './pageSandboxSync';
 import { resolveContentWorkspaceId } from './resolveWorkspaceScope';
 import { createSandboxMarketService } from './sandboxMarket';
@@ -252,12 +254,13 @@ class SkillServerRuntimeService implements SkillRuntimeService {
    *
    * This runs on RESOLVED rows, not on the caller's argument, because
    * `activateSkill` / `readReference` take a model-supplied NAME: only the row
-   * carries the identifier the grant is written against.
+   * carries the identifier the grant is written against — and whether it is a
+   * library skill at all: a skill the run's agent owns needs no opt-in.
    */
-  private isSkillReachable = (identifier: string): boolean =>
-    !this.disabledSkillIds.has(identifier) &&
-    (this.isLibrarySkillEnabled?.(identifier) ?? true) &&
-    (this.isSkillGranted?.(identifier) ?? true);
+  private isSkillReachable = (skill: SkillGateRow): boolean =>
+    !this.disabledSkillIds.has(skill.identifier) &&
+    (!requiresLibraryOptIn(skill) || (this.isLibrarySkillEnabled?.(skill.identifier) ?? true)) &&
+    (this.isSkillGranted?.(skill.identifier) ?? true);
 
   findAll = async (): Promise<{ data: SkillListItem[]; total: number }> => {
     const result = await this.skillModel.findAll();
@@ -270,18 +273,18 @@ class SkillServerRuntimeService implements SkillRuntimeService {
     // is not just an internal lookup: `activateSkill` echoes it back in its
     // not-found message ("Available skills: ..."), handing every name and
     // description to the model.
-    const data = result.data.filter((skill) => this.isSkillReachable(skill.identifier));
+    const data = result.data.filter((skill) => this.isSkillReachable(skill));
     return { data, total: data.length };
   };
 
   findById = async (id: string): Promise<SkillItem | undefined> => {
     const skill = await this.skillModel.findById(id);
-    return skill && this.isSkillReachable(skill.identifier) ? skill : undefined;
+    return skill && this.isSkillReachable(skill) ? skill : undefined;
   };
 
   findByName = async (name: string): Promise<SkillItem | undefined> => {
     const skill = await this.skillModel.findByName(name);
-    return skill && this.isSkillReachable(skill.identifier) ? skill : undefined;
+    return skill && this.isSkillReachable(skill) ? skill : undefined;
   };
 
   private resolveWorkspaceId = async (): Promise<string | undefined> => {
@@ -299,10 +302,26 @@ class SkillServerRuntimeService implements SkillRuntimeService {
    * between them by manifest wording alone (`execScript` is the one described
    * as "run the CLI commands a skill's instructions tell you to"), so a hole in
    * either one is a hole in the whole `lh` surface.
+   *
+   * `lark-cli` gets the user's Feishu credentials first, exactly as in the
+   * `lobe-cloud-sandbox` runtime: the `lark-cli` skill's commands run through
+   * either tool.
    */
   private preprocessSandboxCommand = async (
     command: string,
   ): Promise<{ command: string; error?: string }> => {
+    const { serverDB, userId } = this;
+    const lark = await preprocessLarkCliCommand(command, {
+      resolveAuth: async () =>
+        resolveFeishuCliAuth(serverDB, userId, {
+          agentId: this.agentId,
+          topicId: this.topicId,
+          workspaceId: await this.resolveWorkspaceId(),
+        }),
+      shareVisitorBlocked: this.shareVisitorBlocked,
+    });
+    if (lark.error) return { command, error: lark.error };
+
     const workspaceId =
       this.workspaceId ?? (isLhCommand(command) ? await this.resolveWorkspaceId() : undefined);
     // `lobe-skills` IS reachable in an Agent Share visitor's run now (only its
@@ -313,7 +332,7 @@ class SkillServerRuntimeService implements SkillRuntimeService {
     // strips `runCommand` / `execScript` before dispatch — so this is the
     // backstop for the day Agent Share grows an approval step and they open.
     const result = await preprocessLhCommand(
-      command,
+      lark.command,
       this.userId,
       workspaceId,
       this.shareVisitorBlocked,
@@ -901,7 +920,13 @@ export const skillsRuntime: ServerRuntimeRegistration = {
       workspaceId,
     } = activation;
 
-    const skillModel = new AgentSkillModel(context.serverDB, context.userId, workspaceId);
+    // With the run's agent, so the skills it owns resolve by name / id too.
+    const skillModel = new AgentSkillModel(
+      context.serverDB,
+      context.userId,
+      workspaceId,
+      context.agentId,
+    );
     const resourceService = new SkillResourceService(context.serverDB, context.userId, workspaceId);
     /**
      * `workspaceId` decides which sandbox session this runtime reaches: the
