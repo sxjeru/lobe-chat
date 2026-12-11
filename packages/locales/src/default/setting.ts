@@ -21,6 +21,9 @@ export default {
   'devices.managed.create.fundsExhausted':
     'No cloud machine runtime left. Check your balance and spending settings.',
   'systemAgent.channelRouting.title': 'Channel decision model',
+  'systemAgent.contextCompression.modelDesc':
+    'Model that summarizes long conversations when the prompt cache has expired',
+  'systemAgent.contextCompression.title': 'Context compression',
   'systemAgent.channelRouting.modelDesc':
     'Choose which agents reply to messages without @mentions. When off, all eligible agents reply.',
 
@@ -1647,6 +1650,9 @@ export default {
     'Where {{name}} runs and what it needs there is set under Environment.',
   'settingAgent.engine.configTitle': '{{name}} settings',
   'settingAgent.engine.title': 'Engine',
+  'settingAgent.heteroDefaults.desc':
+    "What new conversations start with. A conversation can switch on its own. Default follows the CLI's own configuration.",
+  'settingAgent.heteroDefaults.title': 'Default model and reasoning',
   'settingAgent.environment.title': 'Environment',
   'settingAgent.environment.desc': 'Where it runs, and what it needs there.',
   'settingAgent.envPage.modeTitle': 'Choose how this agent runs',
