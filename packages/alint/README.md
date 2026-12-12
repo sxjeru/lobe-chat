@@ -20,6 +20,7 @@ This is Phase 0: the rule set is a private workspace package (`@lobechat/alint`)
 | `no-benchmark-in-tests`               | warn     | `**/*.test.ts(x)` except `packages/database`                  | a unit test asserts on behaviour, not on a wall-clock measurement                                                 |
 | `no-unsafe-user-url-fetch`            | warn     | `apps/server/src`                                             | user-controlled URLs must use SSRF-safe transport (#16601)                                                        |
 | `no-unscoped-resource-mutation`       | warn     | database models/repositories                                  | ownership checks for resource and junction mutations (#13683, #16586)                                             |
+| `no-unguarded-topic-read`             | warn     | server routers, services, modules; OpenAPI services           | by-id topic reads go through the shared topic view check (T-15570)                                                |
 | `no-untrusted-path-io`                | warn     | server and Electron main process                              | confine uploaded/remote filenames before filesystem IO (#13684, #13937)                                           |
 | `no-shell-command-injection`          | warn     | server, desktop main, CLI, agent/file-shell adapters          | shell interpolation and interpreter command strings (RCE)                                                         |
 | `no-untrusted-code-execution`         | warn     | server, desktop main, agent/file-shell adapters               | untrusted eval/Function/vm/interpreter execution (RCE)                                                            |
@@ -44,6 +45,7 @@ This is Phase 0: the rule set is a private workspace package (`@lobechat/alint`)
 | `no-volatile-prompt-prefix`           | warn     | context engine, prompts, server Mecha                         | the cached prompt prefix stays byte-identical across steps (#22965)                                               |
 | `prefer-stdlib-and-vetted-libs`       | warn     | `apps/cli/**/*.ts`, `packages/**/*.ts`                        | prefer workspace deps, Node/Web stdlib, and vetted community libs over hand-rolled solved infrastructure (#24730) |
 | `reuse-signal-and-lifecycle-wrappers` | warn     | `apps/cli/**/*.ts`, `packages/**/*.ts`                        | prefer shared `SIGINT`/`SIGTERM` lifecycle wrappers over ad-hoc inline abort or wait-for-signal cleanup (#24730)  |
+| `docker-layer-cache`                  | warn     | `Dockerfile`s                                                 | stable layers (runtime, ffmpeg, deps) before the app, so a code change re-uploads only the app (#24874)           |
 
 Package-level rules, kept next to the package they describe:
 
